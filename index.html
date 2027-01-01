@@ -192,9 +192,9 @@ ${r?(STP.includes(r.status)?`<div class="stp">${STP.map((s,i)=>`<div class="${i<
 /* ---------- ADMIN ---------- */
 const ST=['পেমেন্ট বাকি','নতুন','কনফার্মড','শিপড','ডেলিভারড','বাতিল','পেমেন্ট ব্যর্থ'];
 const newCnt=()=>U.orders.filter(o=>o.status==='নতুন').length;
-function vAdmin(){if(!U.key)return `<div class="ad-w" style="max-width:380px;text-align:center;padding-top:60px"><img src="${LOGO}" style="width:100px;border-radius:50%;border:3px solid var(--gold)"><h2 class="sec">অ্যাডমিন লগইন</h2><div class="f"><input id="pw" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড"></div><div class="cl">${E(U.err)}</div><button class="btn" data-a="login">প্রবেশ</button><p><a href="#">← দোকানে ফিরুন</a></p></div>`;
+function vAdmin(){
 const tabs=[['dash','📊 ড্যাশবোর্ড'],['ord','📦 অর্ডার'],['prod','🛍️ প্রডাক্ট'],...(U.pro?[['cat','🗂️ ক্যাটেগরি']]:[]),['ban','🎯 ব্যানার/অ্যাড'],['set','⚙️ সেটিং']];
-return `<div class="ad-w"><div class="rw"><b class="sec" style="margin:0;font-size:24px">Thrifenna Admin</b><span><a href="#" style="margin-right:10px">দোকান</a><button class="btn s" data-a="out">বের হন</button></span></div><div class="tb">${tabs.map(t=>`<button class="${U.tab===t[0]?'on':''}" data-a="tab" data-i="${t[0]}">${t[1]}${t[0]==='ord'&&newCnt()?`<i>${bn(newCnt())}</i>`:''}</button>`).join('')}</div>${vTab()}</div>${U.sheet}`}
+return `<div class="ad-w">${U.err?`<div class="cl" style="margin:6px 0 10px">${E(U.err)}</div>`:''}<div class="rw"><b class="sec" style="margin:0;font-size:24px">Thrifenna Admin</b><span><a href="#" style="margin-right:10px">দোকান</a><button class="btn s" data-a="out">বের হন</button></span></div><div class="tb">${tabs.map(t=>`<button class="${U.tab===t[0]?'on':''}" data-a="tab" data-i="${t[0]}">${t[1]}${t[0]==='ord'&&newCnt()?`<i>${bn(newCnt())}</i>`:''}</button>`).join('')}</div>${vTab()}</div>${U.sheet}`}
 function vTab(){const O=U.orders,live=O.filter(o=>!['বাতিল','পেমেন্ট ব্যর্থ','পেমেন্ট বাকি'].includes(o.status));
 if(U.tab==='dash'){const td=new Date().toISOString().slice(0,10),nt='Notification'in window?Notification.permission:'denied';return `<div class="kp"><div class="bx"><small>মোট অর্ডার</small><b>${bn(O.length)}</b></div><div class="bx"><small>নতুন (বাকি)</small><b>${bn(newCnt())}</b></div><div class="bx"><small>মোট বিক্রি</small><b>${tk(sum(live,o=>o.total))}</b></div><div class="bx"><small>আজকের অর্ডার</small><b>${bn(O.filter(o=>String(o.date).slice(0,10)===td).length)}</b></div></div>
 <div class="bx"><b>🔔 নতুন অর্ডারের নোটিফিকেশন</b><br><small>অ্যাডমিন পেজ খোলা থাকলে প্রতি ১৫ সেকেন্ডে নতুন অর্ডার খোঁজা হয়, শব্দ ও পপআপ আসে। পেজ বন্ধ থাকলেও ফোনে জানতে Telegram চালু করুন (Shop.gs-এর ওপরে TG_TOKEN ও TG_CHAT বসিয়ে)।</small><div style="margin-top:8px">${nt==='granted'?'✅ ব্রাউজার নোটিফিকেশন চালু':nt==='denied'?'⚠️ ব্রাউজারে নোটিফিকেশন বন্ধ':`<button class="btn s" data-a="nf">🔔 নোটিফিকেশন চালু করুন</button>`} · ${U.tg?'✅ Telegram চালু':'Telegram বন্ধ'}</div></div>
@@ -219,7 +219,7 @@ function applyData(r){U.orders=r.orders||U.orders;P=(r.products||P).map(p=>({...
 function track(first){const nw=[];U.orders.forEach(o=>{const was=U.st&&U.st[o.no];if(!first&&((was===undefined&&['নতুন','কনফার্মড'].includes(o.status))||(was==='পেমেন্ট বাকি'&&o.status==='কনফার্মড')))nw.push(o)});U.st={};U.orders.forEach(o=>U.st[o.no]=o.status);return nw}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[880,1175].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=f;g.gain.setValueAtTime(.25,a.currentTime+i*.22);o.start(a.currentTime+i*.22);o.stop(a.currentTime+i*.22+.18)})}catch(e){}}
 function alertNew(L){beep();const o=L[0];toast(`🔔 নতুন অর্ডার ${o.no} · ${tk(o.total)}`);U.newN+=L.length;document.title=`(${U.newN}) নতুন অর্ডার – Thrifenna Admin`;try{if('Notification'in window&&Notification.permission==='granted')new Notification('নতুন অর্ডার '+o.no,{body:`${o.name} · ${tk(o.total)}`})}catch(e){}}
-async function loadAdmin(first){try{const r=await api({a:'orders',k:U.key});if(!r.ok)throw r.err;applyData(r);track(first!==false&&!U.st)}catch(e){U.key='';try{sessionStorage.removeItem('tf_k')}catch(x){}U.err=e==='demo'?'ডেমো মোড: API লিংক বসানো হয়নি':'পাসওয়ার্ড ভুল'}render()}
+async function loadAdmin(first){try{const r=await api({a:'orders',k:U.key});if(!r.ok)throw r.err;applyData(r);track(first!==false&&!U.st);U.err=''}catch(e){U.err=e==='demo'?'ডেমো মোড: API লিংক বসানো হয়নি':'সার্ভারে স্ক্রিপ্ট ঠিক নেই — Shop.gs আপডেট করে আবার ডিপ্লয় করুন'}render()}
 async function poll(){if(!U.key||location.hash!=='#admin'||document.hidden)return;try{const r=await api({a:'orders',k:U.key});if(!r.ok)return;applyData(r);const nw=track(false);if(nw.length)alertNew(nw);const a=document.activeElement;if(!U.sheet&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))render()}catch(e){}}
 async function loadShop(){try{const r=await api({a:'catalog'});if(r.ok){P=r.products;C={...C,...r.cfg};B=r.banners||[];K=r.cats||[];if(r.now)OFF=r.now-Date.now()/1000}}catch(e){P=DEMO;B=DEMOB}U.load=false;render()}
 const scr=()=>{const s=$('#shop');s&&s.scrollIntoView&&s.scrollIntoView({behavior:'smooth'})};
@@ -275,13 +275,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('change',e=>{const b=e.target;if(b.tagName==='SELECT'&&b.dataset.a==='st')act('st',b.dataset.i,b);if(b.id==='so'){U.sort=b.value;part()}if(b.id==='sk'){U.stock=b.checked;part()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;part()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw')act('login')});
-window.addEventListener('hashchange',()=>{if(location.hash==='#admin'){U.key='__PUBLIC_ADMIN__';loadAdmin()}else{U.key='';render()}});
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin'){U.key='__PUBLIC_ADMIN__';render();loadAdmin()}else{U.key='';render()}});
 setInterval(()=>{const t=$('#bt');if(!t||location.hash==='#admin'||!t.scrollTo||U.sheet||U.drawer)return;const n=t.children.length;if(n<2)return;const w=t.clientWidth,i=Math.round(t.scrollLeft/w);t.scrollTo({left:((i+1)%n)*w,behavior:'smooth'})},5500);
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='bt'){const n=Math.round(t.scrollLeft/t.clientWidth);document.querySelectorAll('.dt i').forEach((d,k)=>d.classList.toggle('on',k===n))}},true);
 setInterval(tick,1000);setInterval(poll,15000);
 const QS=new URLSearchParams(location.search);if(QS.get('paid')){U.sheet=vDone({no:QS.get('paid'),pay:'bkashpay',paid:1})}else if(QS.get('failed')){U.sheet=vFail(QS.get('failed'))}
 if(QS.get('paid')||QS.get('failed'))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
-if(location.hash==='#admin')U.key='__PUBLIC_ADMIN__';render();if(QS.get('paid'))confetti();loadShop();if(location.hash==='#admin')loadAdmin();
+if(location.hash==='#admin'){U.key='__PUBLIC_ADMIN__';render();loadAdmin()}else{render();loadShop()}if(QS.get('paid'))confetti();
 </script>
 </body>
 </html>
