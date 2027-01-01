@@ -248,7 +248,7 @@ $('#pb').disabled=true;$('#pb').textContent='অপেক্ষা করুন�
 try{const r=await api(d);if(!r.ok){$('#er').textContent=r.err;$('#pb').disabled=false;$('#pb').textContent='✔ অর্ডার কনফার্ম করুন';return}
 cart={};sv();if(r.url){location.href=r.url;return}U.sheet=vDone({no:r.no,total:r.total,pay:d.pay});await loadShop();confetti();return}catch(e){$('#er').textContent=e==='demo'?'ডেমো মোড: অর্ডার পাঠানো হয়নি (API লিংক বসাতে হবে)':'নেট সমস্যা, আবার চেষ্টা করুন';$('#pb').disabled=false;$('#pb').textContent='✔ অর্ডার কনফার্ম করুন'}return}
 case 'login':{U.key=v('pw');U.err='';try{const r=await api({a:'login',k:U.key});if(!r.ok)throw 0;sessionStorage.setItem('tf_k',U.key);U.tab='dash';U.st=null;await loadAdmin();return}catch(e){U.key='';U.err=e==='demo'?'ডেমো মোড: API লিংক বসানো হয়নি':'পাসওয়ার্ড ভুল'}break}
-case 'out':U.key='';U.st=null;try{sessionStorage.removeItem('tf_k')}catch(e){}break;
+case 'out':location.hash='';U.key='';U.st=null;try{sessionStorage.removeItem('tf_k')}catch(e){}render();return;
 case 'tab':U.tab=i;if(i==='ord'){U.newN=0;document.title='Thrifenna Admin'}break;
 case 'nf':try{await Notification.requestPermission()}catch(e){}break;
 case 'st':{const r=await api({a:'status',k:U.key,no:i,status:el.value});toast(r.ok?'আপডেট হয়েছে':'হয়নি');await loadAdmin(false);return}
@@ -275,13 +275,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('change',e=>{const b=e.target;if(b.tagName==='SELECT'&&b.dataset.a==='st')act('st',b.dataset.i,b);if(b.id==='so'){U.sort=b.value;part()}if(b.id==='sk'){U.stock=b.checked;part()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;part()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw')act('login')});
-window.addEventListener('hashchange',()=>{if(location.hash==='#admin'&&U.key)loadAdmin();else render()});
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin'){U.key='__PUBLIC_ADMIN__';loadAdmin()}else{U.key='';render()}});
 setInterval(()=>{const t=$('#bt');if(!t||location.hash==='#admin'||!t.scrollTo||U.sheet||U.drawer)return;const n=t.children.length;if(n<2)return;const w=t.clientWidth,i=Math.round(t.scrollLeft/w);t.scrollTo({left:((i+1)%n)*w,behavior:'smooth'})},5500);
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='bt'){const n=Math.round(t.scrollLeft/t.clientWidth);document.querySelectorAll('.dt i').forEach((d,k)=>d.classList.toggle('on',k===n))}},true);
 setInterval(tick,1000);setInterval(poll,15000);
 const QS=new URLSearchParams(location.search);if(QS.get('paid')){U.sheet=vDone({no:QS.get('paid'),pay:'bkashpay',paid:1})}else if(QS.get('failed')){U.sheet=vFail(QS.get('failed'))}
 if(QS.get('paid')||QS.get('failed'))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
-render();if(QS.get('paid'))confetti();loadShop();if(location.hash==='#admin'&&U.key)loadAdmin();
+if(location.hash==='#admin')U.key='__PUBLIC_ADMIN__';render();if(QS.get('paid'))confetti();loadShop();if(location.hash==='#admin')loadAdmin();
 </script>
 </body>
 </html>
